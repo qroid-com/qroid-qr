@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qroid-qr"
-version = "0.1.0"
-description = "Tiny QR code generator — square or round modules, SVG / PNG base64 / ASCII. From Qroid."
+version = "0.2.0"
+description = "Tiny QR code generator — square or round modules, custom eye frame & eye ball colors, SVG / PNG base64 / ASCII. From Qroid."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

@@ -23,6 +23,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--size", type=int, default=256)
     p.add_argument("--color", "--foreground", dest="color", default="#111111")
     p.add_argument("--background", default="#ffffff")
+    p.add_argument(
+        "--eye-frame",
+        "--eye-frame-color",
+        dest="eye_frame_color",
+        default=None,
+        help="Finder eye contour / outer ring hex color",
+    )
+    p.add_argument(
+        "--eye-ball",
+        "--eye-ball-color",
+        "--pupil-color",
+        dest="eye_ball_color",
+        default=None,
+        help="Finder eye center / pupil hex color",
+    )
     p.add_argument("--padding", "--border", dest="padding", type=int, default=2)
     p.add_argument(
         "--level",
@@ -53,6 +68,8 @@ def main(argv: list[str] | None = None) -> None:
         size=args.size,
         color=args.color,
         background=args.background,
+        eye_frame_color=args.eye_frame_color,
+        eye_ball_color=args.eye_ball_color,
         padding=args.padding,
         level=str(args.level).upper(),
     )

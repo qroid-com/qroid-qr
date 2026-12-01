@@ -3,6 +3,7 @@
 **Zero-dependency QR code generator** for **Node.js**, **React**, **React Native**, and **Browsers**.
 
 - **2 clean styles**: `square` & `round` (dots + concentric circle eyes)
+- **Separate eye colors**: `eyeFrameColor` (contour) + `eyeBallColor` (center) — modules stay on `color`
 - **Zero runtime dependencies** (~15 KB packed — PNG encoded via built-in `node:zlib`)
 - **Fast & lazy**: ~0.3 ms ASCII, ~0.8 ms SVG, ~1.2 ms PNG — only computes the output you read
 - **Subpath exports**: `qroid-qr`, `qroid-qr/react`, `qroid-qr/react-native`, `qroid-qr/browser`
@@ -16,6 +17,10 @@ Built by **[Qroid](https://qroid.com)** · **[Live Playground & Docs →](https:
 | `square` | `round` | Brand (`#173DA6`) | Dark mode |
 | :---: | :---: | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/qroid-com/qroid-qr/main/assets/qr-square.svg" width="165" alt="Square QR" /> | <img src="https://raw.githubusercontent.com/qroid-com/qroid-qr/main/assets/qr-round.svg" width="165" alt="Round QR" /> | <img src="https://raw.githubusercontent.com/qroid-com/qroid-qr/main/assets/qr-brand.svg" width="165" alt="Brand QR" /> | <img src="https://raw.githubusercontent.com/qroid-com/qroid-qr/main/assets/qr-dark.svg" width="165" alt="Dark QR" /> |
+
+| Colored eyes (round) | Colored eyes (square) | Rose eyes |
+| :---: | :---: | :---: |
+| <img src="https://raw.githubusercontent.com/qroid-com/qroid-qr/main/assets/qr-eyes-brand.svg" width="165" alt="Brand eye colors" /> | <img src="https://raw.githubusercontent.com/qroid-com/qroid-qr/main/assets/qr-eyes-teal.svg" width="165" alt="Teal eye colors" /> | <img src="https://raw.githubusercontent.com/qroid-com/qroid-qr/main/assets/qr-eyes-rose.svg" width="165" alt="Rose eye colors" /> |
 
 ---
 
@@ -57,8 +62,10 @@ npm install react-native-svg
   value="https://qroid.com"
   shape="round"
   size="200"
-  color="#173DA6"
-  background="#EEF4FF"
+  color="#111111"
+  background="#FFFFFF"
+  eye-frame-color="#173DA6"
+  eye-ball-color="#C2410C"
   level="H"
 ></qroid-qr>
 
@@ -89,10 +96,19 @@ const brand = createQr("https://qroid.com", {
 writeFileSync("qr-brand.svg", brand.svg);
 writeFileSync("qr-brand.png", brand.pngBuffer);
 
-// 2) Data URL for HTML / emails
+// 2) Color only the 3 finder eyes (modules stay dark)
+const eyes = createQr("https://qroid.com", {
+  style: "round",
+  color: "#111111",
+  eyeFrameColor: "#173DA6", // contour
+  eyeBallColor: "#C2410C",  // center
+});
+writeFileSync("qr-eyes.svg", eyes.svg);
+
+// 3) Data URL for HTML / emails
 console.log(brand.pngBase64); // data:image/png;base64,...
 
-// 3) Instant terminal preview (~0.3ms, skips PNG/SVG)
+// 4) Instant terminal preview (~0.3ms, skips PNG/SVG)
 console.log(createQr("qroid.com").ascii);
 ```
 
@@ -177,6 +193,9 @@ npx qroid-qr "qroid.com" --ascii
 # Export files
 npx qroid-qr "https://qroid.com" --style round --color "#173DA6" --svg out.svg --png out.png
 
+# Color only eye frame + eye ball
+npx qroid-qr "https://qroid.com" --color "#111111" --eye-frame "#173DA6" --eye-ball "#C2410C" --svg qr-eyes.svg
+
 # Print base64 data URL
 npx qroid-qr "https://qroid.com" --style round --base64 png
 ```
@@ -191,8 +210,10 @@ npx qroid-qr "https://qroid.com" --style round --base64 png
 | :--- | :--- | :--- |
 | `style` / `shape` | `"square"` | `"square"` or `"round"` (RN component: `shape` / `qrStyle`) |
 | `size` | `256` | Pixel size (`64`–`2048`), snapped to integer module multiple |
-| `color` / `foreground` | `"#111111"` | Foreground hex (`#rgb` or `#rrggbb`) |
+| `color` / `foreground` | `"#111111"` | Module / body hex (`#rgb` or `#rrggbb`) |
 | `background` | `"#ffffff"` | Background hex (`#rgb` or `#rrggbb`) |
+| `eyeFrameColor` / `eyeFrame` | same as `color` | Contour / outer ring of the 3 corner finder eyes |
+| `eyeBallColor` / `eyeBall` / `pupilColor` | same as `color` | Center / pupil of the 3 corner finder eyes |
 | `padding` / `border` | `2` | Quiet zone in modules (`0`–`16`) |
 | `level` / `ecc` | `"M"` | Error correction: `"L"`, `"M"`, `"Q"`, `"H"` |
 | `mask` | `0` | `0`–`7` fast fixed mask, or `-1` auto penalty search |

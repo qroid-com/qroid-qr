@@ -10,6 +10,11 @@ import { createQr } from "./create-core.js";
  * @property {string} [color]
  * @property {string} [foreground]
  * @property {string} [background]
+ * @property {string} [eyeFrameColor]
+ * @property {string} [eyeFrame]
+ * @property {string} [eyeBallColor]
+ * @property {string} [eyeBall]
+ * @property {string} [pupilColor]
  * @property {number} [padding]
  * @property {'L'|'M'|'Q'|'H'} [level]
  * @property {number} [mask]
@@ -35,6 +40,11 @@ export function QrCode(props) {
     color,
     foreground,
     background,
+    eyeFrameColor,
+    eyeFrame,
+    eyeBallColor,
+    eyeBall,
+    pupilColor,
     padding,
     level,
     mask,
@@ -51,6 +61,11 @@ export function QrCode(props) {
     color,
     foreground,
     background,
+    eyeFrameColor,
+    eyeFrame,
+    eyeBallColor,
+    eyeBall,
+    pupilColor,
     padding,
     level,
     mask,
@@ -82,6 +97,11 @@ export function useQr(value, options = {}) {
     options.color,
     options.foreground,
     options.background,
+    options.eyeFrameColor,
+    options.eyeFrame,
+    options.eyeBallColor,
+    options.eyeBall,
+    options.pupilColor,
     options.padding,
     options.level,
     options.mask,

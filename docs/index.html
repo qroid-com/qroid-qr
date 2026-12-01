@@ -608,7 +608,7 @@
         <ul class="hero-checks">
           <li><span class="check-badge">✓</span> 0 runtime dependencies</li>
           <li><span class="check-badge">✓</span> Square &amp; Round styles</li>
-          <li><span class="check-badge">✓</span> ~0.3 ms render</li>
+          <li><span class="check-badge">✓</span> Eye frame &amp; eye ball colors</li>
           <li><span class="check-badge">✓</span> SVG, PNG &amp; ASCII</li>
         </ul>
       </div>
@@ -662,10 +662,10 @@
 
           <div class="row-2">
             <div class="field">
-              <label><span>Foreground</span></label>
+              <label><span>Modules</span></label>
               <div class="color-box">
-                <input id="inp-fg-picker" type="color" value="#173DA6" />
-                <input id="inp-fg" type="text" value="#173DA6" maxlength="7" />
+                <input id="inp-fg-picker" type="color" value="#111111" />
+                <input id="inp-fg" type="text" value="#111111" maxlength="7" />
               </div>
             </div>
             <div class="field">
@@ -673,6 +673,23 @@
               <div class="color-box">
                 <input id="inp-bg-picker" type="color" value="#FFFFFF" />
                 <input id="inp-bg" type="text" value="#FFFFFF" maxlength="7" />
+              </div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label><span>Eye Frame</span></label>
+              <div class="color-box">
+                <input id="inp-eye-frame-picker" type="color" value="#173DA6" />
+                <input id="inp-eye-frame" type="text" value="#173DA6" maxlength="7" />
+              </div>
+            </div>
+            <div class="field">
+              <label><span>Eye Ball</span></label>
+              <div class="color-box">
+                <input id="inp-eye-ball-picker" type="color" value="#C2410C" />
+                <input id="inp-eye-ball" type="text" value="#C2410C" maxlength="7" />
               </div>
             </div>
           </div>
@@ -696,8 +713,10 @@
               value="https://qroid.com"
               shape="round"
               size="220"
-              color="#173DA6"
+              color="#111111"
               background="#FFFFFF"
+              eye-frame-color="#173DA6"
+              eye-ball-color="#C2410C"
               padding="2"
               level="M"
             ></qroid-qr>
@@ -749,12 +768,12 @@
           <code>shape="round"</code>
         </div>
         <div class="qr-tile">
-          <qroid-qr value="https://qroid.com" shape="round" size="140" color="#0E7490" background="#F0FDFA" level="H"></qroid-qr>
-          <code>color="#0E7490"</code>
+          <qroid-qr value="https://qroid.com" shape="round" size="140" color="#111111" background="#FFFFFF" eye-frame-color="#173DA6" eye-ball-color="#C2410C"></qroid-qr>
+          <code>eye-frame + eye-ball</code>
         </div>
         <div class="qr-tile">
-          <qroid-qr value="https://qroid.com" shape="square" size="140" color="#F8FAFC" background="#0F172A"></qroid-qr>
-          <code>dark surface</code>
+          <qroid-qr value="https://qroid.com" shape="square" size="140" color="#0F172A" background="#F0FDFA" eye-frame-color="#0E7490" eye-ball-color="#14B8A6"></qroid-qr>
+          <code>square eyes teal</code>
         </div>
       </div>
     </div>
@@ -780,8 +799,10 @@
         value: "https://qroid.com",
         shape: "round",
         level: "M",
-        color: "#173DA6",
+        color: "#111111",
         background: "#FFFFFF",
+        eyeFrameColor: "#173DA6",
+        eyeBallColor: "#C2410C",
         size: 220,
         padding: 2,
         tab: "html",
@@ -795,6 +816,10 @@
       const inpFgPicker = document.getElementById("inp-fg-picker");
       const inpBg = document.getElementById("inp-bg");
       const inpBgPicker = document.getElementById("inp-bg-picker");
+      const inpEyeFrame = document.getElementById("inp-eye-frame");
+      const inpEyeFramePicker = document.getElementById("inp-eye-frame-picker");
+      const inpEyeBall = document.getElementById("inp-eye-ball");
+      const inpEyeBallPicker = document.getElementById("inp-eye-ball-picker");
       const inpSize = document.getElementById("inp-size");
       const inpPad = document.getElementById("inp-pad");
 
@@ -813,6 +838,8 @@
   size="${state.size}"
   color="${state.color}"
   background="${state.background}"
+  eye-frame-color="${state.eyeFrameColor}"
+  eye-ball-color="${state.eyeBallColor}"
   padding="${state.padding}"
   level="${state.level}"
 ></qroid-qr>`;
@@ -825,6 +852,8 @@
     size: ${state.size},
     color: "${state.color}",
     background: "${state.background}",
+    eyeFrameColor: "${state.eyeFrameColor}",
+    eyeBallColor: "${state.eyeBallColor}",
     padding: ${state.padding},
     level: "${state.level}",
   });
@@ -841,6 +870,8 @@ export function MyQr() {
       size={${state.size}}
       color="${state.color}"
       background="${state.background}"
+      eyeFrameColor="${state.eyeFrameColor}"
+      eyeBallColor="${state.eyeBallColor}"
       padding={${state.padding}}
       level="${state.level}"
     />
@@ -857,6 +888,8 @@ export function MyQr() {
       size={${state.size}}
       color="${state.color}"
       background="${state.background}"
+      eyeFrameColor="${state.eyeFrameColor}"
+      eyeBallColor="${state.eyeBallColor}"
       padding={${state.padding}}
       level="${state.level}"
     />
@@ -871,6 +904,8 @@ const qr = createQr(${jsV}, {
   size: ${state.size},
   color: "${state.color}",
   background: "${state.background}",
+  eyeFrameColor: "${state.eyeFrameColor}",
+  eyeBallColor: "${state.eyeBallColor}",
   padding: ${state.padding},
   level: "${state.level}",
 });
@@ -887,6 +922,8 @@ qr = create_qr(
     size=${state.size},
     color="${state.color}",
     background="${state.background}",
+    eye_frame_color="${state.eyeFrameColor}",
+    eye_ball_color="${state.eyeBallColor}",
     padding=${state.padding},
     level="${state.level}",
 )
@@ -904,6 +941,8 @@ Path("qr.png").write_bytes(qr.png_bytes)`;
           size: state.size,
           color: state.color,
           background: state.background,
+          eyeFrameColor: state.eyeFrameColor,
+          eyeBallColor: state.eyeBallColor,
           padding: state.padding,
           level: state.level,
         });
@@ -915,6 +954,8 @@ Path("qr.png").write_bytes(qr.png_bytes)`;
         liveEl.setAttribute("size", String(state.size));
         liveEl.setAttribute("color", state.color);
         liveEl.setAttribute("background", state.background);
+        liveEl.setAttribute("eye-frame-color", state.eyeFrameColor);
+        liveEl.setAttribute("eye-ball-color", state.eyeBallColor);
         liveEl.setAttribute("padding", String(state.padding));
         liveEl.setAttribute("level", state.level);
 
@@ -947,6 +988,8 @@ Path("qr.png").write_bytes(qr.png_bytes)`;
       }
       bindColor(inpFg, inpFgPicker, "color");
       bindColor(inpBg, inpBgPicker, "background");
+      bindColor(inpEyeFrame, inpEyeFramePicker, "eyeFrameColor");
+      bindColor(inpEyeBall, inpEyeBallPicker, "eyeBallColor");
 
       function bindSeg(id, key) {
         const wrap = document.getElementById(id);
@@ -965,9 +1008,13 @@ Path("qr.png").write_bytes(qr.png_bytes)`;
         btn.addEventListener("click", () => {
           state.color = btn.dataset.fg;
           state.background = btn.dataset.bg;
+          state.eyeFrameColor = btn.dataset.fg;
+          state.eyeBallColor = btn.dataset.fg;
           state.shape = btn.dataset.shape;
           inpFg.value = state.color; inpFgPicker.value = state.color;
           inpBg.value = state.background; inpBgPicker.value = state.background;
+          inpEyeFrame.value = state.eyeFrameColor; inpEyeFramePicker.value = state.eyeFrameColor;
+          inpEyeBall.value = state.eyeBallColor; inpEyeBallPicker.value = state.eyeBallColor;
           document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("active", b === btn));
           document.querySelectorAll("#seg-shape button").forEach((b) =>
             b.classList.toggle("active", b.dataset.val === state.shape)
@@ -996,7 +1043,8 @@ Path("qr.png").write_bytes(qr.png_bytes)`;
       document.getElementById("btn-svg").addEventListener("click", () => {
         const qr = window.QroidQr.createQr(state.value.trim() || "https://qroid.com", {
           style: state.shape, size: state.size, color: state.color,
-          background: state.background, padding: state.padding, level: state.level,
+          background: state.background, eyeFrameColor: state.eyeFrameColor,
+          eyeBallColor: state.eyeBallColor, padding: state.padding, level: state.level,
         });
         const blob = new Blob([qr.svg], { type: "image/svg+xml" });
         const a = document.createElement("a");
@@ -1010,7 +1058,8 @@ Path("qr.png").write_bytes(qr.png_bytes)`;
           state.value.trim() || "https://qroid.com",
           {
             style: state.shape, size: state.size * 2, color: state.color,
-            background: state.background, padding: state.padding, level: state.level,
+            background: state.background, eyeFrameColor: state.eyeFrameColor,
+            eyeBallColor: state.eyeBallColor, padding: state.padding, level: state.level,
           }
         );
         const a = document.createElement("a");

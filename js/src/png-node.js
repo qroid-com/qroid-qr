@@ -1,6 +1,7 @@
 import { deflateSync } from "node:zlib";
 import {
   eyeMask,
+  finderEyes,
   parseHexColor,
   roundEyes,
   snapSize,
@@ -73,19 +74,67 @@ function fillCircle(rgb, size, cx, cy, r, fr, fg, fb) {
   }
 }
 
+/** Fill an axis-aligned rect in a packed RGB buffer (no filter bytes). */
+function fillRectRgb(rgb, size, x0, y0, w, h, fr, fg, fb) {
+  const x1 = Math.min(size, Math.max(0, Math.round(x0 + w)));
+  const y1 = Math.min(size, Math.max(0, Math.round(y0 + h)));
+  const xs = Math.max(0, Math.round(x0));
+  const ys = Math.max(0, Math.round(y0));
+  for (let py = ys; py < y1; py++) {
+    let o = (py * size + xs) * 3;
+    for (let px = xs; px < x1; px++, o += 3) {
+      rgb[o] = fr;
+      rgb[o + 1] = fg;
+      rgb[o + 2] = fb;
+    }
+  }
+}
+
+function paintSquareFinders(rgb, outSize, module, finders, frameRgb, ballRgb, backRgb) {
+  const [er, eg, eb] = frameRgb;
+  const [pr, pg, pb] = ballRgb;
+  const [br, bg, bb] = backRgb;
+  for (const e of finders) {
+    const x = e.ox * module;
+    const y = e.oy * module;
+    fillRectRgb(rgb, outSize, x, y, 7 * module, 7 * module, er, eg, eb);
+    fillRectRgb(rgb, outSize, x + module, y + module, 5 * module, 5 * module, br, bg, bb);
+    fillRectRgb(rgb, outSize, x + 2 * module, y + 2 * module, 3 * module, 3 * module, pr, pg, pb);
+  }
+}
+
 /**
  * Node-only PNG (uses node:zlib + Buffer).
  * @param {{ size: number, data: boolean[][] }} qr
- * @param {{ size: number, color: string, background: string, shape: 'square'|'round', padding?: number }} opts
+ * @param {{
+ *   size: number,
+ *   color: string,
+ *   background: string,
+ *   shape: 'square'|'round',
+ *   padding?: number,
+ *   eyeFrameColor?: string,
+ *   eyeBallColor?: string,
+ * }} opts
  */
 export function matrixToPngBuffer(qr, opts) {
-  const { size: reqSize, color, background, shape, padding = 2 } = opts;
+  const {
+    size: reqSize,
+    color,
+    background,
+    shape,
+    padding = 2,
+    eyeFrameColor = color,
+    eyeBallColor = color,
+  } = opts;
   const [fr, fg, fb] = parseHexColor(color);
   const [br, bg, bb] = parseHexColor(background);
+  const frameRgb = parseHexColor(eyeFrameColor);
+  const ballRgb = parseHexColor(eyeBallColor);
   const n = qr.size;
   const data = qr.data;
   const [outSize, m] = snapSize(reqSize, n);
   const module = m;
+  const customEyes = eyeFrameColor !== color || eyeBallColor !== color;
 
   if (shape !== "round") {
     const dark = Buffer.from([fr, fg, fb]);
@@ -112,6 +161,25 @@ export function matrixToPngBuffer(qr, opts) {
         pixelRow.copy(raw, ri + 1);
       }
     }
+    if (!customEyes) return encodePngRaw(outSize, raw);
+
+    // Unpack to RGB, overpaint finder eyes, re-pack filtered rows
+    const rgb = Buffer.allocUnsafe(outSize * outSize * 3);
+    for (let y = 0; y < outSize; y++) {
+      raw.copy(rgb, y * rowBytes, y * stride + 1, y * stride + 1 + rowBytes);
+    }
+    paintSquareFinders(
+      rgb,
+      outSize,
+      module,
+      finderEyes(n, padding),
+      frameRgb,
+      ballRgb,
+      [br, bg, bb]
+    );
+    for (let y = 0; y < outSize; y++) {
+      rgb.copy(raw, y * stride + 1, y * rowBytes, (y + 1) * rowBytes);
+    }
     return encodePngRaw(outSize, raw);
   }
 
@@ -130,9 +198,11 @@ export function matrixToPngBuffer(qr, opts) {
     const cx = e.cx * module;
     const cy = e.cy * module;
     const radii = e.kind === "align" ? [2.5, 1.5, 0.5] : [3.5, 2.5, 1.5];
-    fillCircle(rgb, outSize, cx, cy, radii[0] * module, fr, fg, fb);
+    const ring = e.kind === "finder" ? frameRgb : [fr, fg, fb];
+    const ball = e.kind === "finder" ? ballRgb : [fr, fg, fb];
+    fillCircle(rgb, outSize, cx, cy, radii[0] * module, ring[0], ring[1], ring[2]);
     fillCircle(rgb, outSize, cx, cy, radii[1] * module, br, bg, bb);
-    fillCircle(rgb, outSize, cx, cy, radii[2] * module, fr, fg, fb);
+    fillCircle(rgb, outSize, cx, cy, radii[2] * module, ball[0], ball[1], ball[2]);
   }
   const r = module * 0.4;
   for (let y = 0; y < n; y++) {

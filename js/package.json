@@ -1,7 +1,7 @@
 {
   "name": "qroid-qr",
-  "version": "0.1.0",
-  "description": "Tiny zero-dependency QR code generator — square or round. Static HTML (<qroid-qr>), Node, Browser, React & React Native. From Qroid.",
+  "version": "0.2.0",
+  "description": "Tiny zero-dependency QR code generator — square or round, custom eye frame & eye ball colors. Static HTML (<qroid-qr>), Node, Browser, React & React Native. From Qroid.",
   "type": "module",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",

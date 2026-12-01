@@ -10,6 +10,16 @@ export interface QrOptions {
   dark?: string;
   background?: string;
   light?: string;
+  /** Outer ring / contour of the 3 corner finder eyes (defaults to `color`). */
+  eyeFrameColor?: string;
+  /** Alias of `eyeFrameColor`. */
+  eyeFrame?: string;
+  /** Inner ball / pupil of the 3 corner finder eyes (defaults to `color`). */
+  eyeBallColor?: string;
+  /** Alias of `eyeBallColor`. */
+  eyeBall?: string;
+  /** Alias of `eyeBallColor`. */
+  pupilColor?: string;
   padding?: number;
   border?: number;
   level?: QrErrorLevel;
@@ -61,15 +71,44 @@ export function encode(
 
 export function matrixToSvg(
   qr: { size: number; data: boolean[][] },
-  opts: { size: number; color: string; background: string; shape: QrStyle; padding?: number }
+  opts: {
+    size: number;
+    color: string;
+    background: string;
+    shape: QrStyle;
+    padding?: number;
+    eyeFrameColor?: string;
+    eyeBallColor?: string;
+  }
 ): string;
 export function matrixToAscii(qr: { data: boolean[][] }): string;
 export function matrixToPngBuffer(
   qr: { size: number; data: boolean[][] },
-  opts: { size: number; color: string; background: string; shape: QrStyle; padding?: number }
+  opts: {
+    size: number;
+    color: string;
+    background: string;
+    shape: QrStyle;
+    padding?: number;
+    eyeFrameColor?: string;
+    eyeBallColor?: string;
+  }
 ): Buffer;
 export function normalizeOptions(options?: QrOptions): Required<
-  Pick<QrOptions, "size" | "color" | "background" | "style" | "shape" | "padding" | "border" | "level" | "mask">
+  Pick<
+    QrOptions,
+    | "size"
+    | "color"
+    | "background"
+    | "eyeFrameColor"
+    | "eyeBallColor"
+    | "style"
+    | "shape"
+    | "padding"
+    | "border"
+    | "level"
+    | "mask"
+  >
 >;
 export function parseHexColor(hex: string): [number, number, number];
 export function snapSize(size: number, moduleCount: number): [number, number];

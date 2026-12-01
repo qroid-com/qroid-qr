@@ -7,7 +7,7 @@
 
 **Zero-dependency QR code generator** for **Static HTML Sites (`<qroid-qr>`)**, **Node.js**, **React**, **React Native**, **Browser**, and **Python**.
 
-Built by **[Qroid](https://qroid.com)** — ultra-lightweight (**8.0 KB gzip** standalone script / ~15 KB npm pack), sub-millisecond SVG, pure-stdlib PNG, and clean `square` / `round` styles.
+Built by **[Qroid](https://qroid.com)** — ultra-lightweight (**8.4 KB gzip** standalone script / ~15 KB npm pack), sub-millisecond SVG, pure-stdlib PNG, clean `square` / `round` styles, and **separate finder eye colors**.
 
 > **[Live Playground & Docs on Qroid →](https://qroid.com/en/developers)** · Need logos, frames, dynamic URLs, or XLSX bulk QR generation? **[Open Qroid Designer →](https://qroid.com/en/generate)**
 
@@ -15,12 +15,17 @@ Built by **[Qroid](https://qroid.com)** — ultra-lightweight (**8.0 KB gzip** s
 
 ## Generated Examples
 
-All 4 SVG previews below are generated directly by `qroid-qr` (stored in [`./assets`](./assets)):
+SVG previews below are generated directly by `qroid-qr` (stored in [`./assets`](./assets)):
 
 | `square` (default) | `round` (dots + circle eyes) | Brand colors (`level: "H"`) | Dark mode |
 | :---: | :---: | :---: | :---: |
 | <img src="./assets/qr-square.svg" width="180" alt="Square QR" /> | <img src="./assets/qr-round.svg" width="180" alt="Round QR" /> | <img src="./assets/qr-brand.svg" width="180" alt="Brand QR" /> | <img src="./assets/qr-dark.svg" width="180" alt="Dark QR" /> |
 | `style: "square"` | `style: "round"` | `#173DA6` on `#EEF4FF` | `#F8FAFC` on `#0F172A` |
+
+| Colored eyes (round) | Colored eyes (square) | Rose eyes |
+| :---: | :---: | :---: |
+| <img src="./assets/qr-eyes-brand.svg" width="180" alt="Brand eye colors" /> | <img src="./assets/qr-eyes-teal.svg" width="180" alt="Teal eye colors" /> | <img src="./assets/qr-eyes-rose.svg" width="180" alt="Rose eye colors" /> |
+| frame `#173DA6` · ball `#C2410C` | frame `#0E7490` · ball `#14B8A6` | frame `#BE123C` · ball `#FB7185` |
 
 ---
 
@@ -61,8 +66,10 @@ Drop one `<script>` tag into any static HTML page (WordPress, Webflow, Shopify, 
   value="https://qroid.com"
   shape="round"
   size="200"
-  color="#173DA6"
-  background="#EEF4FF"
+  color="#111111"
+  background="#FFFFFF"
+  eye-frame-color="#173DA6"
+  eye-ball-color="#C2410C"
   level="H"
 ></qroid-qr>
 ```
@@ -85,8 +92,10 @@ import { createQr } from "qroid-qr";
 const qr = createQr("https://qroid.com", {
   style: "round",       // "square" | "round"
   size: 256,            // snapped to integer module multiple
-  color: "#173DA6",     // foreground
-  background: "#EEF4FF",
+  color: "#111111",     // module / body color
+  background: "#FFFFFF",
+  eyeFrameColor: "#173DA6", // contour of the 3 corner eyes
+  eyeBallColor: "#C2410C",  // center of the 3 corner eyes
   padding: 2,           // quiet zone in modules
   level: "H",           // "L" | "M" | "Q" | "H"
 });
@@ -158,6 +167,8 @@ from qroid_qr import create_qr
 qr = create_qr(
     "https://qroid.com",
     style="round",        # "square" | "round"
+    # eye_frame_color="#173DA6",
+    # eye_ball_color="#C2410C",
     size=256,
     color="#173DA6",
     background="#EEF4FF",
@@ -182,6 +193,9 @@ npx qroid-qr "qroid.com" --ascii
 
 # Save styled SVG + PNG
 npx qroid-qr "https://qroid.com" --style round --color "#173DA6" --background "#EEF4FF" --level H --svg qr.svg --png qr.png
+
+# Color only the 3 finder eyes (frame + ball), keep modules dark
+npx qroid-qr "https://qroid.com" --style round --color "#111111" --eye-frame "#173DA6" --eye-ball "#C2410C" --svg qr-eyes.svg
 ```
 
 Generated terminal output (`qroid-qr` renders compact half-block Unicode in real terminals):
@@ -196,11 +210,48 @@ Generated terminal output (`qroid-qr` renders compact half-block Unicode in real
 | :--- | :--- | :--- |
 | `style` / `shape` | `"square"` | `"square"` (classic blocks) or `"round"` (dots + concentric circle eyes). Note: React Native component uses `shape` / `qrStyle`. |
 | `size` | `256` | Target pixel width/height (`64`–`2048`), snapped to nearest integer multiple of QR modules for crisp rendering. |
-| `color` / `foreground` | `"#111111"` | Foreground hex color (`#rgb` or `#rrggbb`). |
+| `color` / `foreground` | `"#111111"` | Module / body hex color (`#rgb` or `#rrggbb`). Does **not** force the eye colors when those are set separately. |
 | `background` | `"#ffffff"` | Background hex color (`#rgb` or `#rrggbb`). |
+| `eyeFrameColor` / `eyeFrame` | same as `color` | Outer ring / contour of the **3 corner finder eyes** only. |
+| `eyeBallColor` / `eyeBall` / `pupilColor` | same as `color` | Inner ball / pupil of the **3 corner finder eyes** only. |
 | `padding` / `border` | `2` | Quiet zone in modules (`0`–`16`). |
 | `level` / `ecc` | `"M"` | Error correction: `"L"` (7%), `"M"` (15%), `"Q"` (25%), `"H"` (30%). |
 | `mask` | `0` | `0`–`7` fixed mask (fast default) or `-1` full 8-mask penalty scan. |
+
+### How to color only the eyes (not the whole QR)
+
+Keep `color` for the data modules, then set `eyeFrameColor` (contour) and `eyeBallColor` (center):
+
+```js
+createQr("https://qroid.com", {
+  style: "round",
+  color: "#111111",
+  eyeFrameColor: "#173DA6",
+  eyeBallColor: "#C2410C",
+});
+```
+
+```html
+<qroid-qr
+  value="https://qroid.com"
+  shape="round"
+  color="#111111"
+  eye-frame-color="#173DA6"
+  eye-ball-color="#C2410C"
+></qroid-qr>
+```
+
+```python
+create_qr(
+    "https://qroid.com",
+    style="round",
+    color="#111111",
+    eye_frame_color="#173DA6",
+    eye_ball_color="#C2410C",
+)
+```
+
+This recolors **only** the three corner finder markers. Alignment patterns and data modules stay on `color`.
 
 ---
 

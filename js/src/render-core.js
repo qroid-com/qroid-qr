@@ -32,7 +32,7 @@ export function parseHexColor(hex) {
  * @param {number} n
  * @param {number} padding
  */
-function finderOrigins(n, padding) {
+export function finderOrigins(n, padding) {
   const p = Math.max(0, padding | 0);
   if (n < p * 2 + 7) return [];
   return [
@@ -42,18 +42,25 @@ function finderOrigins(n, padding) {
   ];
 }
 
-/** @param {number} n @param {number} padding */
-export function roundEyes(n, padding) {
-  const p = Math.max(0, padding | 0);
-  const eyes = finderOrigins(n, padding).map(([ox, oy]) => ({
+/** Finder eyes only (the 3 corner position markers). @param {number} n @param {number} padding */
+export function finderEyes(n, padding) {
+  return finderOrigins(n, padding).map(([ox, oy]) => ({
     minX: ox,
     maxX: ox + 6,
     minY: oy,
     maxY: oy + 6,
     cx: ox + 3.5,
     cy: oy + 3.5,
+    ox,
+    oy,
     kind: "finder",
   }));
+}
+
+/** @param {number} n @param {number} padding */
+export function roundEyes(n, padding) {
+  const p = Math.max(0, padding | 0);
+  const eyes = finderEyes(n, padding);
   const core = n - 2 * p;
   if (core >= 25) {
     const ac = p + (core - 7);
@@ -64,6 +71,8 @@ export function roundEyes(n, padding) {
       maxY: ac + 2,
       cx: ac + 0.5,
       cy: ac + 0.5,
+      ox: ac - 2,
+      oy: ac - 2,
       kind: "align",
     });
   }
@@ -90,14 +99,51 @@ export function snapSize(size, n) {
 }
 
 /**
+ * Classic square finder: outer ring + inner 3×3 ball.
+ * @param {number} ox
+ * @param {number} oy
+ * @param {number} module
+ * @param {string} frameColor
+ * @param {string} ballColor
+ * @param {string} background
+ */
+export function squareFinderSvg(ox, oy, module, frameColor, ballColor, background) {
+  const x = ox * module;
+  const y = oy * module;
+  return (
+    `<rect x="${x}" y="${y}" width="${7 * module}" height="${7 * module}" fill="${frameColor}"/>` +
+    `<rect x="${x + module}" y="${y + module}" width="${5 * module}" height="${5 * module}" fill="${background}"/>` +
+    `<rect x="${x + 2 * module}" y="${y + 2 * module}" width="${3 * module}" height="${3 * module}" fill="${ballColor}"/>`
+  );
+}
+
+/**
  * @param {{ size: number, data: boolean[][] }} qr
- * @param {{ size: number, color: string, background: string, shape: 'square'|'round', padding?: number }} opts
+ * @param {{
+ *   size: number,
+ *   color: string,
+ *   background: string,
+ *   shape: 'square'|'round',
+ *   padding?: number,
+ *   eyeFrameColor?: string,
+ *   eyeBallColor?: string,
+ * }} opts
  */
 export function matrixToSvg(qr, opts) {
-  const { size: reqSize, color, background, shape, padding = 2 } = opts;
+  const {
+    size: reqSize,
+    color,
+    background,
+    shape,
+    padding = 2,
+    eyeFrameColor = color,
+    eyeBallColor = color,
+  } = opts;
   const n = qr.size;
   const [pixelSize, module] = snapSize(reqSize, n);
   const data = qr.data;
+  const customEyes =
+    eyeFrameColor !== color || eyeBallColor !== color;
 
   if (shape === "round") {
     const eyes = roundEyes(n, padding);
@@ -111,10 +157,12 @@ export function matrixToSvg(qr, opts) {
       const cy = e.cy * module;
       const radii =
         e.kind === "align" ? [2.5, 1.5, 0.5] : [3.5, 2.5, 1.5];
+      const ring = e.kind === "finder" ? eyeFrameColor : color;
+      const ball = e.kind === "finder" ? eyeBallColor : color;
       parts.push(
-        `<circle cx="${cx}" cy="${cy}" r="${radii[0] * module}" fill="${color}"/>`,
+        `<circle cx="${cx}" cy="${cy}" r="${radii[0] * module}" fill="${ring}"/>`,
         `<circle cx="${cx}" cy="${cy}" r="${radii[1] * module}" fill="${background}"/>`,
-        `<circle cx="${cx}" cy="${cy}" r="${radii[2] * module}" fill="${color}"/>`
+        `<circle cx="${cx}" cy="${cy}" r="${radii[2] * module}" fill="${ball}"/>`
       );
     }
     const r = module * 0.4;
@@ -134,20 +182,29 @@ export function matrixToSvg(qr, opts) {
     return parts.join("");
   }
 
+  const finders = customEyes ? finderEyes(n, padding) : [];
+  const mask = customEyes ? eyeMask(n, finders) : null;
   let d = "";
   for (let y = 0; y < n; y++) {
     const row = data[y];
     const y0 = y * module;
+    const yOff = y * n;
     for (let x = 0; x < n; x++) {
-      if (!row[x]) continue;
+      if (!row[x] || (mask && mask[yOff + x])) continue;
       const x0 = x * module;
       d += `M${x0},${y0}h${module}v${module}h${-module}z`;
     }
   }
+  const eyeSvg = finders
+    .map((e) =>
+      squareFinderSvg(e.ox, e.oy, module, eyeFrameColor, eyeBallColor, background)
+    )
+    .join("");
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 ${pixelSize} ${pixelSize}">` +
     `<rect width="100%" height="100%" fill="${background}"/>` +
     (d ? `<path fill="${color}" d="${d}"/>` : "") +
+    eyeSvg +
     `</svg>`
   );
 }
@@ -189,6 +246,17 @@ export function normalizeOptions(options = {}) {
     DEFAULTS.color;
   const background =
     options.background || options.light || DEFAULTS.background;
+  const eyeFrameColor =
+    options.eyeFrameColor ||
+    options.eyeFrame ||
+    options.eyesFrameColor ||
+    color;
+  const eyeBallColor =
+    options.eyeBallColor ||
+    options.eyeBall ||
+    options.pupilColor ||
+    options.eyesBallColor ||
+    color;
   const paddingRaw =
     options.padding ?? options.border ?? DEFAULTS.border;
   const padding = Math.max(0, Math.min(16, Number(paddingRaw)));
@@ -199,10 +267,14 @@ export function normalizeOptions(options = {}) {
   if (!Number.isFinite(mask) || mask < -1 || mask > 7) mask = 0;
   parseHexColor(color);
   parseHexColor(background);
+  parseHexColor(eyeFrameColor);
+  parseHexColor(eyeBallColor);
   return {
     size,
     color,
     background,
+    eyeFrameColor,
+    eyeBallColor,
     style,
     shape: style,
     padding,

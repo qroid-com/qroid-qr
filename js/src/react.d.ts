@@ -9,6 +9,11 @@ export interface QrCodeProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "
   color?: string;
   foreground?: string;
   background?: string;
+  eyeFrameColor?: string;
+  eyeFrame?: string;
+  eyeBallColor?: string;
+  eyeBall?: string;
+  pupilColor?: string;
   padding?: number;
   level?: QrErrorLevel;
   mask?: number;

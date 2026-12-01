@@ -35,3 +35,27 @@ test("round style + foreground alias", () => {
 test("rejects empty text", () => {
   assert.throws(() => createQr(""), /required/);
 });
+
+test("custom eye frame + eye ball colors (square + round)", () => {
+  const square = createQr("https://qroid.com", {
+    size: 128,
+    style: "square",
+    color: "#111111",
+    eyeFrameColor: "#173DA6",
+    eyeBallColor: "#C2410C",
+  });
+  assert.match(square.svg, /fill="#173DA6"/);
+  assert.match(square.svg, /fill="#C2410C"/);
+  assert.ok(square.pngBuffer.length > 100);
+
+  const round = createQr("https://qroid.com", {
+    size: 128,
+    style: "round",
+    color: "#0B1220",
+    eyeFrame: "#0E7490",
+    pupilColor: "#BE123C",
+  });
+  assert.match(round.svg, /fill="#0E7490"/);
+  assert.match(round.svg, /fill="#BE123C"/);
+  assert.match(round.svg, /<circle /);
+});

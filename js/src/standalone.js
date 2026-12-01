@@ -28,6 +28,22 @@ function readQrOptions(el) {
     size: sizeAttr != null ? Number(sizeAttr) : 256,
     color: readAttr(el, "color", "foreground", "data-color", "data-foreground"),
     background: readAttr(el, "background", "data-background"),
+    eyeFrameColor: readAttr(
+      el,
+      "eye-frame-color",
+      "eye-frame",
+      "data-eye-frame-color",
+      "data-eye-frame"
+    ),
+    eyeBallColor: readAttr(
+      el,
+      "eye-ball-color",
+      "eye-ball",
+      "pupil-color",
+      "data-eye-ball-color",
+      "data-eye-ball",
+      "data-pupil-color"
+    ),
     padding: padAttr != null ? Number(padAttr) : undefined,
     level: readAttr(el, "level", "ecc", "data-level"),
   };
@@ -96,6 +112,11 @@ if (
         "color",
         "foreground",
         "background",
+        "eye-frame-color",
+        "eye-frame",
+        "eye-ball-color",
+        "eye-ball",
+        "pupil-color",
         "padding",
         "border",
         "level",

@@ -14,6 +14,8 @@ Options:
   --color <#hex>         Foreground / module color (default: #111111)
   --foreground <#hex>    Alias of --color
   --background <#hex>    Background color (default: #ffffff)
+  --eye-frame <#hex>     Finder eye contour / outer ring color
+  --eye-ball <#hex>      Finder eye center / pupil color
   --padding <n>          Quiet-zone modules (default: 2)
   --level L|M|Q|H        Error correction (default: M)
   --ascii                Print ASCII
@@ -25,6 +27,7 @@ Options:
 Examples:
   qroid-qr "https://qroid.com" --ascii
   qroid-qr "hello" --style round --color "#173DA6" --level H --padding 4 --base64
+  qroid-qr "hello" --color "#111111" --eye-frame "#173DA6" --eye-ball "#C2410C" --svg out.svg
   qroid-qr "hello" --svg out.svg --png out.png
 `);
 }
@@ -47,7 +50,20 @@ function parseArgs(argv) {
     else if (a === "--size") args.size = Number(argv[++i]);
     else if (a === "--color" || a === "--foreground") args.color = argv[++i];
     else if (a === "--background") args.background = argv[++i];
-    else if (a === "--padding" || a === "--border") args.padding = Number(argv[++i]);
+    else if (
+      a === "--eye-frame" ||
+      a === "--eye-frame-color" ||
+      a === "--eyeFrameColor"
+    ) {
+      args.eyeFrameColor = argv[++i];
+    } else if (
+      a === "--eye-ball" ||
+      a === "--eye-ball-color" ||
+      a === "--pupil-color" ||
+      a === "--eyeBallColor"
+    ) {
+      args.eyeBallColor = argv[++i];
+    } else if (a === "--padding" || a === "--border") args.padding = Number(argv[++i]);
     else if (a === "--level" || a === "--ecc") args.level = argv[++i];
     else if (a === "--svg") args.svg = argv[++i];
     else if (a === "--png") args.png = argv[++i];
@@ -70,6 +86,8 @@ function main() {
     size: args.size,
     color: args.color,
     background: args.background,
+    eyeFrameColor: args.eyeFrameColor,
+    eyeBallColor: args.eyeBallColor,
     padding: args.padding,
     level: args.level,
   });
