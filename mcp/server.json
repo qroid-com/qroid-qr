@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.qroid-com/qroid-mcp",
+  "title": "Qroid QR Code Generator",
+  "description": "Create QR codes (PNG or SVG) with custom colors and styles. Free, runs locally, no API key.",
+  "websiteUrl": "https://qroid.com/en/developers",
+  "repository": {
+    "url": "https://github.com/qroid-com/qroid-qr",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "qroid-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
