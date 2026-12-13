@@ -1,0 +1,44 @@
+{
+  "name": "qroid-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets AI assistants create QR codes (PNG or SVG) locally. Free, no account, no API key. From Qroid.",
+  "mcpName": "io.github.qroid-com/qroid-mcp",
+  "type": "module",
+  "bin": {
+    "qroid-mcp": "index.js"
+  },
+  "files": [
+    "index.js"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "modelcontextprotocol",
+    "qr",
+    "qrcode",
+    "qroid"
+  ],
+  "author": "Qroid",
+  "license": "MIT",
+  "homepage": "https://qroid.com/en/developers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qroid-com/qroid-qr.git",
+    "directory": "mcp"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "qroid-qr": "^0.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
+  }
+}

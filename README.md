@@ -35,6 +35,7 @@ SVG previews below are generated directly by `qroid-qr` (stored in [`./assets`](
 | :--- | :--- | :--- | :--- | :---: |
 | [`./js`](./js) | npm / CDN | `npm i qroid-qr` | Static HTML (`<qroid-qr>`), Node, Browser, React, RN, CLI | **0** |
 | [`./python`](./python) | PyPI | `pip install qroid-qr` | Python ≥ 3.9, CLI | **0** |
+| [`./mcp`](./mcp) | npm | `npx -y qroid-mcp` | MCP server for AI assistants (Claude, Cursor...) | 3 |
 | [`./docs`](./docs) | Web | [qroid.com/en/developers](https://qroid.com/en/developers) | Official Interactive Playground & Docs | **0** |
 
 ---
